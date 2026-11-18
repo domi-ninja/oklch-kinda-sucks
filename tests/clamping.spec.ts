@@ -61,13 +61,13 @@ test("conversions, expression submissions and palette ramps stay inside their fi
         }
     expectBounded(fromCoordinates([9999, 9999, -9999], mode, 3));
   }
-  for (const [mode, expression, percent] of [
-    ["HCL", "lch(-153.38 1104.786 300.005 / 1)", false],
-    ["HSL", "hsl(180 999% -999% / 1)", false],
-    ["RGB", "rgb(999 -999 999 / 1)", false],
-    ["OKHCL", "oklch(999% 999% 999% / 100%)", true],
+  for (const [mode, expression] of [
+    ["HCL", "lch(-153.38 1104.786 300.005 / 1)"],
+    ["HSL", "hsl(180 999% -999% / 1)"],
+    ["RGB", "rgb(999 -999 999 / 1)"],
+    ["OKHCL", "oklch(999% 999% 999deg / 100%)"],
   ] as const) {
-    const color = parsePickerExpression(expression, mode, percent);
+    const color = parsePickerExpression(expression, mode);
     expect(color).not.toBeNull();
     expectBounded(color!);
   }

@@ -1,5 +1,5 @@
-import { converter, parse } from "culori";
-import { round, type Color } from "./color";
+import { converter } from "culori";
+import { parseCssColor, round, type Color } from "./color";
 import { clampColor } from "./colorBounds";
 
 const toRgb = converter("rgb");
@@ -22,7 +22,7 @@ export function colorGamut(color: Color) {
 }
 
 export function parseDisplayP3(text: string): Color | null {
-  const parsed = parse(text.trim());
+  const parsed = parseCssColor(text);
   if (!parsed || parsed.mode !== "p3") return null;
   const color = toOklch(parsed);
   const result = {

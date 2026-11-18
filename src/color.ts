@@ -1,24 +1,29 @@
+import { parse } from "culori";
+
 export type Color = { l: number; c: number; h: number; a: number };
 export const initialColor: Color = { l: 0.9403, c: 0.1, h: 184.41, a: 1 };
 export const round = (n: number, places = 4) => Number(n.toFixed(places));
 export const cssColor = (c: Color) =>
   `oklch(${round(c.l)} ${round(c.c)} ${round(c.h, 2)} / ${round(c.a * 100, 2)}%)`;
-// CSS hue accepts angles, never percentages. The all-percent form is an editor notation.
+// Percentages apply to lightness, chroma, and alpha. CSS hue stays an angle.
 export const percentColor = (c: Color) =>
-  `oklch(${round(c.l * 100, 2)}% ${round((c.c / 0.4) * 100, 2)}% ${round((c.h / 360) * 100, 2)}% / ${round(c.a * 100, 2)}%)`;
+  `oklch(${round(c.l * 100, 2)}% ${round((c.c / 0.4) * 100, 2)}% ${round(c.h, 2)}deg / ${round(c.a * 100, 2)}%)`;
+// Culori can throw on malformed or truncated CSS. Field validation must return an error instead.
+export function parseCssColor(text: string) {
+  try {
+    return parse(text.trim().toLowerCase());
+  } catch {
+    return undefined;
+  }
+}
 export function parseColor(text: string): Color | null {
-  const match = text
-    .trim()
-    .match(
-      /^oklch\(\s*([\d.+-]+)(%?)\s+([\d.+-]+)(%?)\s+([\d.+-]+)(%|deg)?\s*(?:\/\s*([\d.+-]+)(%?))?\s*\)$/i,
-    );
-  if (!match) return null;
-  const [, l, lp, c, cp, h, hp, a, ap] = match;
+  const parsed = parseCssColor(text);
+  if (!parsed || parsed.mode !== "oklch") return null;
   const result = {
-    l: Number(l) / (lp ? 100 : 1),
-    c: Number(c) * (cp ? 0.004 : 1),
-    h: Number(h) * (hp === "%" ? 3.6 : 1),
-    a: a === undefined ? 1 : Number(a) / (ap ? 100 : 1),
+    l: parsed.l ?? 0,
+    c: parsed.c ?? 0,
+    h: parsed.h ?? 0,
+    a: parsed.alpha ?? 1,
   };
   return Object.values(result).every(Number.isFinite) &&
     result.l >= 0 &&

@@ -106,7 +106,7 @@ export function ColorEditors(props: {
           name={cssFunctions[mode].toUpperCase()}
           label={percent ? "Editor %" : mode === "RGB" ? "Hex · sRGB" : "CSS"}
           percent={percent}
-          parse={(text) => parsePickerExpression(text, mode, percent)}
+          parse={(text) => parsePickerExpression(text, mode)}
           applyLabel={percent ? "Apply percentage color" : "Apply color"}
           onChange={onChange}
         />

@@ -1,5 +1,12 @@
-import { converter, parse } from "culori";
-import { cssColor, parseColor, round, sampleColor, type Color } from "./color";
+import { converter } from "culori";
+import {
+  cssColor,
+  percentColor,
+  parseCssColor,
+  round,
+  sampleColor,
+  type Color,
+} from "./color";
 import { clampChannel, clampColor } from "./colorBounds";
 import type { PickerMode } from "./workspace";
 const toLch = converter("lch");
@@ -32,66 +39,47 @@ export function pickerExpression(
       round(color.a),
     );
   }
-  const values = coordinates(color, mode).map(
-    (value, index) => `${round((value / channels[mode][index].max) * 100, 2)}%`,
+  if (mode === "OKHCL") return percentColor(color);
+  const values = coordinates(color, mode).map((value, index) =>
+    mode !== "RGB" && index === 0
+      ? `${round(value, 3)}deg`
+      : `${round((value / channels[mode][index].max) * 100, 2)}%`,
   );
-  if (mode === "HCL" || mode === "OKHCL") values.reverse();
+  if (mode === "HCL") values.reverse();
   return `${cssFunctions[mode]}(${values.join(" ")} / ${round(color.a * 100, 2)}%)`;
 }
 
-// Hue percentages are editor notation, scaled to a full turn rather than CSS angles.
+// Both field styles accept CSS syntax; formatting is independent of parsing.
 export function parsePickerExpression(
   text: string,
   mode: PickerMode,
-  percent = false,
 ): Color | null {
-  if (!percent) {
-    if (mode === "OKHCL") return parseColor(text);
-    const parsed = parse(text.trim().toLowerCase());
-    const expectedMode =
-      mode === "RGB" ? "rgb" : mode === "HSL" ? "hsl" : "lch";
-    if (!parsed || parsed.mode !== expectedMode) return null;
-    const alpha = parsed.alpha ?? 1;
-    if (parsed.mode === "rgb")
-      return fromCoordinates(
-        [parsed.r * 255, parsed.g * 255, parsed.b * 255],
-        mode,
-        alpha,
-      );
-    if (parsed.mode === "hsl")
-      return fromCoordinates(
-        [(((parsed.h ?? 0) % 360) + 360) % 360, parsed.s * 100, parsed.l * 100],
-        mode,
-        alpha,
-      );
-    if (parsed.mode === "lch")
-      return fromCoordinates(
-        [(((parsed.h ?? 0) % 360) + 360) % 360, parsed.c, parsed.l],
-        mode,
-        alpha,
-      );
-    return null;
+  const parsed = parseCssColor(text);
+  const expectedMode = cssFunctions[mode];
+  if (!parsed || parsed.mode !== expectedMode) return null;
+  const alpha = parsed.alpha ?? 1;
+  let values: Coordinates;
+  switch (parsed.mode) {
+    case "rgb":
+      values = [
+        (parsed.r ?? 0) * 255,
+        (parsed.g ?? 0) * 255,
+        (parsed.b ?? 0) * 255,
+      ];
+      break;
+    case "hsl":
+      values = [parsed.h ?? 0, (parsed.s ?? 0) * 100, (parsed.l ?? 0) * 100];
+      break;
+    case "lch":
+    case "oklch":
+      values = [parsed.h ?? 0, parsed.c ?? 0, parsed.l ?? 0];
+      break;
+    default:
+      return null;
   }
-  const match = text
-    .trim()
-    .match(
-      /^(rgb|hsl|lch|oklch)\(\s*([\d.+-]+)%\s+([\d.+-]+)%\s+([\d.+-]+)%\s*\/\s*([\d.+-]+)%\s*\)$/i,
-    );
-  if (!match || match[1].toLowerCase() !== cssFunctions[mode]) return null;
-  const values = [Number(match[2]), Number(match[3]), Number(match[4])];
-  const alpha = Number(match[5]) / 100;
-  if (
-    ![...values, alpha].every(Number.isFinite) ||
-    values.some((v) => v < 0) ||
-    alpha < 0 ||
-    alpha > 1
-  )
-    return null;
-  if (mode === "HCL" || mode === "OKHCL") values.reverse();
-  const [x, y, z] = values.map(
-    (value, index) => (value / 100) * channels[mode][index].max,
-  );
-  return fromCoordinates([x, y, z], mode, alpha);
+  if (![...values, alpha].every(Number.isFinite)) return null;
+  if (mode !== "RGB") values[0] = ((values[0] % 360) + 360) % 360;
+  return fromCoordinates(values, mode, alpha);
 }
 export function coordinates(color: Color, mode: PickerMode): Coordinates {
   let cached = coordinateCache.get(color);

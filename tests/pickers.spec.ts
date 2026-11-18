@@ -34,19 +34,24 @@ test("RGB, HSL and CIELCH conversions preserve the color and alpha", () => {
 test("each editor parses its picker coordinates and alpha", () => {
   for (const [mode, css, percent, values] of [
     ["RGB", "rgb(255 0 0 / 0.5)", "rgb(100% 0% 0% / 50%)", [255, 0, 0]],
-    ["HSL", "hsl(180 50% 25% / 0.5)", "hsl(50% 50% 25% / 50%)", [180, 50, 25]],
-    ["HCL", "lch(60 75 180 / 0.5)", "lch(60% 50% 50% / 50%)", [180, 75, 60]],
+    [
+      "HSL",
+      "hsl(180 50% 25% / 0.5)",
+      "hsl(180deg 50% 25% / 50%)",
+      [180, 50, 25],
+    ],
+    ["HCL", "lch(60 75 180 / 0.5)", "lch(60% 50% 180deg / 50%)", [180, 75, 60]],
     [
       "OKHCL",
       "oklch(0.6 0.2 180 / 50%)",
-      "oklch(60% 50% 50% / 50%)",
+      "oklch(60% 50% 180deg / 50%)",
       [180, 0.2, 0.6],
     ],
   ] as const) {
     const expected = fromCoordinates([...values], mode, 0.5);
     for (const parsed of [
       parsePickerExpression(css, mode),
-      parsePickerExpression(percent, mode, true),
+      parsePickerExpression(percent, mode),
     ]) {
       expect(parsed).not.toBeNull();
       for (const channel of ["l", "c", "h", "a"] as const)
@@ -54,7 +59,7 @@ test("each editor parses its picker coordinates and alpha", () => {
     }
     expect(parsePickerExpression("invalid", mode)).toBeNull();
     expect(
-      parsePickerExpression(percent.replace("50%)", "101%)"), mode, true),
+      parsePickerExpression(percent.replace("50%)", "bad%)"), mode),
     ).toBeNull();
   }
 });
@@ -92,7 +97,13 @@ test("color editors stay stacked, match the mode, and update the shared color", 
     await expect(
       page.getByRole("spinbutton", { name: "Alpha value", exact: true }),
     ).toHaveValue(mode === "RGB" ? "1" : "0.5");
-    await percent.fill(`${cssFunctions[mode]}(50% 25% 50% / 75%)`);
+    await percent.fill(
+      mode === "RGB"
+        ? "rgb(50% 25% 50% / 75%)"
+        : mode === "HSL"
+          ? "hsl(180deg 25% 50% / 75%)"
+          : `${cssFunctions[mode]}(50% 25% 180deg / 75%)`,
+    );
     await page
       .getByRole("button", { name: "Apply percentage color", exact: true })
       .click();
