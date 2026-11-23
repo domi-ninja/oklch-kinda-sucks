@@ -15,6 +15,8 @@ Color URLs use lightness, chroma, hue in degrees, and alpha from 0 to 1. Values 
 
 These address-bar links do not include preset names or stylesheets and do not write to the backend.
 
+Entering or leaving palette mode adds a browser history entry. Clicking a theme color leaves palette mode; Back restores the palette's control colors and generator settings, and Forward returns to the theme color. Slider edits and generator settings replace the current entry so Back does not walk through every adjustment. Reload and Back/Forward restore entries without adding new ones.
+
 Preset links include the editable stylesheet as it stands when Share preset is clicked. This includes unsaved changes, light and dark tokens, generated colors, radii, and other custom CSS. Sharing does not save over a preset or change its dirty state.
 
 Preset links do not include the current picker color, picker layout, selected token, palette endpoints or middle control, generator controls, preview width or tab, or other saved presets. The Share preset button, resulting link, copy status, and errors belong in the Presets panel. A result is hidden when the preset name, stylesheet, or selected preset changes. Changing picker layout alone does not invalidate it.

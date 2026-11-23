@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useWorkspaceHistory } from "./useWorkspaceHistory";
 import { sameColor } from "./workspaceHistory";
 import { normalizePresets } from "./presets";
@@ -188,11 +188,21 @@ export function useWorkspace(initial: () => Workspace, shared?: PresetShare) {
     const local = readWorkspace(initial);
     return shared ? importPresetShare(shared, local) : local;
   });
+  const persistedUrl = useRef<{ hash: string; palette: boolean } | null>(null);
   useLayoutEffect(
     function persistColorAndPickersInUrl() {
       const hash = workspaceHash(state);
-      if (location.hash !== hash || location.pathname.startsWith("/share/"))
-        history.replaceState(null, "", `/${location.search}${hash}`);
+      const previous = persistedUrl.current;
+      const sharedPath = location.pathname.startsWith("/share/");
+      if (location.hash !== hash || sharedPath) {
+        // Keep a return point when switching modes, without filling Back with slider edits.
+        // A changed location means browser navigation, so only normalize that entry.
+        const modeChange = previous && previous.palette !== !!state.palette;
+        if (modeChange && previous.hash === location.hash && !sharedPath)
+          history.pushState(null, "", `/${location.search}${hash}`);
+        else history.replaceState(null, "", `/${location.search}${hash}`);
+      }
+      persistedUrl.current = { hash, palette: !!state.palette };
     },
     [state.color, state.pickers, state.palette],
   );
