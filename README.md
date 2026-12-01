@@ -1,10 +1,10 @@
-# OKLCH kinda sucks
+# OKLCH color picker and ShadCDN theme editor
 
 Compare colors across synchronized RGB, HSL, LCH, and OKLCH pickers. Build palettes with a straight gradient or a middle control color, and inspect their brightness progression.
 
 ## Try it
 
-[Open color.domi.ninja](https://color.domi.ninja). No installation needed.
+[Open color.domi.ninja](https://color.domi.ninja). No installation needed
 
 1. Edit a color with the picker, sliders, or color fields. Add pickers to compare color spaces.
 2. Use Create palette to set start and end colors. Add a middle color to bend the gradient, then choose subdivisions and interpolation.
