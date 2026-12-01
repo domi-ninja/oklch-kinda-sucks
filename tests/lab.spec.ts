@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 import { unzipSync, strFromU8 } from "fflate";
 import { parseColor, cssColor, percentColor } from "../src/color";
@@ -16,6 +17,7 @@ test("browser sampling matches independent sRGB canvas, including alpha and out-
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   for (const value of [
     "oklch(0.7 0.15 150)",
     "oklch(0.7 0.15 150 / 50%)",
@@ -70,6 +72,7 @@ test("theme edits compile, presets persist, and exported app works offline", asy
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   const frame = page.frameLocator('iframe[title="shadcn/ui light preview"]');
   await expect(frame.getByRole("button", { name: "Open project" })).toHaveCSS(
     "background-color",
@@ -90,6 +93,7 @@ test("theme edits compile, presets persist, and exported app works offline", asy
   page.once("dialog", (d) => d.accept("My palette"));
   await page.getByRole("button", { name: "Create preset" }).click();
   await page.reload();
+  await openThemeExperiment(page);
   await page
     .getByLabel("Preset", { exact: true })
     .selectOption({ label: "My palette" });
@@ -162,6 +166,7 @@ test("theme edits compile, presets persist, and exported app works offline", asy
 test("mobile layout fits and sliders work with keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await openThemeExperiment(page);
   const slider = page.getByRole("slider", { name: "Hue", exact: true });
   const before = await slider.inputValue();
   await slider.focus();
@@ -176,6 +181,7 @@ test("mobile layout fits and sliders work with keyboard", async ({ page }) => {
 
 test("preset rename, save, delete and compiler recovery", async ({ page }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   page.once("dialog", (dialog) => dialog.accept("Temporary"));
   await page.getByRole("button", { name: "Create preset" }).click();
   page.once("dialog", (dialog) => dialog.accept("Renamed"));
@@ -197,6 +203,7 @@ test("preset rename, save, delete and compiler recovery", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Export app" })).toBeEnabled();
   await page.getByRole("button", { name: /^Save/ }).click();
   await page.reload();
+  await openThemeExperiment(page);
   await page
     .getByLabel("Preset", { exact: true })
     .selectOption({ label: "Renamed" });
@@ -215,6 +222,7 @@ test("light and dark previews stay stacked and both export offline", async ({
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   const light = page.frameLocator('iframe[title="shadcn/ui light preview"]');
   const dark = page.frameLocator('iframe[title="shadcn/ui dark preview"]');
   await expect(light.locator("main")).toHaveCSS(

@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 
 test("preview hover connects real theme colors without changing the editor", async ({
@@ -5,6 +6,7 @@ test("preview hover connects real theme colors without changing the editor", asy
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/");
+  await openThemeExperiment(page);
   const light = page.frameLocator('iframe[data-preview-mode="light"]');
   const dark = page.frameLocator('iframe[data-preview-mode="dark"]');
   await expect(light.locator("main")).toHaveCSS(

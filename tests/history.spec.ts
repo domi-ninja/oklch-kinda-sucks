@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect, type Page } from "@playwright/test";
 import { defaultPresets } from "../src/presets";
 import { createHistory, workspaceHistory } from "../src/workspaceHistory";
@@ -79,6 +80,7 @@ test("a color drag undoes color and theme together with every shortcut", async (
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
+  await openThemeExperiment(page);
   const undo = page.getByRole("button", { name: "Undo", exact: true });
   const redo = page.getByRole("button", { name: "Redo", exact: true });
   await expect(undo).toBeDisabled();
@@ -143,6 +145,7 @@ test("palette settings, picker changes and saved preset deletion share one undo 
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   const undo = page.getByRole("button", { name: "Undo", exact: true });
   const redo = page.getByRole("button", { name: "Redo", exact: true });
   await page
@@ -195,6 +198,7 @@ test("palette settings, picker changes and saved preset deletion share one undo 
     )
     .toEqual(created.saved);
   await page.reload();
+  await openThemeExperiment(page);
   await expect(undo).toBeDisabled();
   await expect(page.getByLabel("Preset", { exact: true })).toHaveValue(
     created.active,
@@ -205,6 +209,7 @@ test("text keeps native undo and preview buttons forward global shortcuts", asyn
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   await page.getByRole("button", { name: "Add picker", exact: true }).click();
   const light = page.frameLocator('iframe[data-preview-mode="light"]');
   const input = light.getByLabel("Name", { exact: true });

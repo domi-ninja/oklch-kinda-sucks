@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 
 const fourPickers = "/#color=0.6,0.15,180,1&pickers=RGB,HSL,HCL,OKHCL";
@@ -6,6 +7,7 @@ test("light and dark frames share all available preview height on short and tall
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   for (const [width, height] of [
     [1440, 600],
     [1440, 900],
@@ -45,6 +47,7 @@ test("mobile pickers use half-width columns and wrap their controls and theme to
   for (const width of [320, 390, 430, 760]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(fourPickers);
+    await openThemeExperiment(page);
     const panels = page.locator(".color-panel");
     await expect(panels).toHaveCount(4);
     const boxes = await panels.evaluateAll((elements) =>
@@ -116,6 +119,7 @@ test("tablet sections fit the viewport while desktop keeps its picker row", asyn
   for (const width of [768, 1024, 1366, 1920, 2560]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto(fourPickers);
+    await openThemeExperiment(page);
     const panels = page.locator(".color-panel");
     await expect(panels).toHaveCount(4);
     const rows = await panels.evaluateAll((elements) =>

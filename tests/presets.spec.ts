@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 import { defaultPresets } from "../src/presets";
 
@@ -5,6 +6,7 @@ test("discard restores built-in and saved custom presets, the selected picker, a
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   const discard = page.getByRole("button", {
     name: "Discard changes",
     exact: true,
@@ -42,6 +44,7 @@ test("discard restores built-in and saved custom presets, the selected picker, a
     page.getByRole("button", { name: "Save", exact: true }),
   ).toBeVisible();
   await page.reload();
+  await openThemeExperiment(page);
   await expect(
     page.getByLabel("Preset", { exact: true }).locator("option:checked"),
   ).toHaveText("My saved theme");
@@ -53,6 +56,7 @@ test("discard removes added tokens and detaches their picker from the restored p
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   await page.getByRole("tab", { name: "Theme CSS", exact: true }).click();
   const stylesheet = page.getByLabel("shadcn/ui theme stylesheet", {
     exact: true,
@@ -77,6 +81,7 @@ test("built-ins stay protected and Brutalist can be saved as an editable copy", 
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   const selector = page.getByLabel("Preset", { exact: true });
   for (const preset of defaultPresets) {
     await selector.selectOption(preset.id);
@@ -129,6 +134,7 @@ test("built-ins stay protected and Brutalist can be saved as an editable copy", 
     page.getByRole("button", { name: "Rename preset" }),
   ).toBeEnabled();
   await page.reload();
+  await openThemeExperiment(page);
   await expect(selector.locator("option:checked")).toHaveText("My brutalist");
   await selector.selectOption("brutalist");
   await expect(

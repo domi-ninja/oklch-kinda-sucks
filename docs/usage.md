@@ -1,8 +1,8 @@
 # Using the app
 
-Open [color.domi.ninja](https://color.domi.ninja), choose a preset, and click one of its colors. Adjust it with a picker or edit its CSS value. Light and dark previews update together.
+Open [color.domi.ninja](https://color.domi.ninja) and adjust a color with a picker or its CSS field. Use Create palette to build a gradient.
 
-Hover an element in either preview to outline it and connect its colors to the matching theme swatches. Keyboard focus does the same for preview controls.
+The theme experiment is collapsed by default. Open its bar to access presets, theme generation, component previews, CSS editing, and exports. Hover or focus a preview element to connect its colors to the matching theme swatches.
 
 ## Pickers and color fields
 
@@ -44,6 +44,10 @@ Hex labels sit directly on each swatch. APCA contrast chooses black or white tex
 
 The grayscale strip below the palette matches each color's relative luminance on a standard sRGB display, including its transparency over the checkerboard. It uses linear-light luminance, not an RGB average or the picker's lightness channel. Actual perceived brightness varies with the display, viewing conditions, and observer.
 
+## Theme experiment
+
+Open the experiment bar to work with a synchronized copy of the palette controls, harmonization, theme token bindings, presets, and light/dark previews. The main palette remains outside this section and always shows the original colors. Closing the experiment stops its harmonization worker and removes the previews, without discarding palette or theme settings.
+
 Harmonized light and Harmonized dark each show a color strip, a matching brightness strip, and draggable token labels. Both keep the original hue direction. Generated fills are opaque; text is black or white.
 
 Improve contrast preserves the sampled colors and accepts only contrast-improving lightness nudges of at most 0.02. In the light theme, Card starts at the original gradient start. Background starts at 5% of the gradient. In the dark theme, Card starts at the dark end.
@@ -52,7 +56,7 @@ APCA tones has exact white and black endpoints. Intermediate tones target evenly
 
 Chroma is a compact slider with a quadratic response for finer low-saturation control. Drag Background, Primary, Secondary, Accent, or Card into a free slot in its lane. Reaching a free target previews its new color before release; occupied slots reject the drop. Arrow keys move a focused token to the next free slot. Reset positions beside each mode heading restores automatic assignments. Undo reverses edits.
 
-Editing palette controls or color pickers previews the mapped theme without writing its stylesheet. Working with presets or Theme CSS suspends this preview so those views show the actual theme. Clicking a theme color exits palette mode and loads that token into the pickers. Preview scroll and form drafts remain in place.
+While the experiment is open, editing palette controls or color pickers previews the mapped theme without writing its stylesheet. Working with presets or Theme CSS suspends this preview so those views show the actual theme. Clicking a theme color exits palette mode and loads that token into the pickers. Preview scroll and form drafts remain in place.
 
 Swatches and token slots wrap to fit the available width.
 

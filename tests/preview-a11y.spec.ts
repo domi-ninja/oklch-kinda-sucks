@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 
 for (const mode of ["light", "dark"])
@@ -6,6 +7,7 @@ for (const mode of ["light", "dark"])
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/");
+    await openThemeExperiment(page);
     const frame = page.frameLocator(`iframe[data-preview-mode="${mode}"]`);
     const project = frame.locator("#project");
     await project.scrollIntoViewIfNeeded();

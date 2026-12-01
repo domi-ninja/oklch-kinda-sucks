@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect, type Page, type Locator } from "@playwright/test";
 
 async function pixels(page: Page, strip: Locator) {
@@ -90,6 +91,7 @@ test("brightness tracks rendered palette colors, alpha and mobile columns", asyn
 }) => {
   test.setTimeout(60_000);
   await page.goto("/#color=0.6,0.1,180,1&pickers=RGB");
+  await openThemeExperiment(page);
   await page.getByLabel("RGB value", { exact: true }).fill("#ff0000");
   await page.getByRole("button", { name: "Apply color", exact: true }).click();
   await page

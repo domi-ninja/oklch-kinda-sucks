@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 import { paletteTextColor } from "../src/paletteContrast";
 import { calcContrast } from "apcach";
@@ -35,6 +36,7 @@ test("harmonized role labels identify the exact colors applied in both modes at 
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#color=0.95,0.03,170,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -98,6 +100,7 @@ test("hex labels are centered directly on swatches and adapt to transparency", a
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#color=0,0,0,1&pickers=RGB");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -156,6 +159,7 @@ test("label contrast follows sRGB and Display P3 screen changes", async ({
     });
   });
   await page.goto("/#color=0.65,0.3,160,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();

@@ -7,24 +7,19 @@ import {
 } from "react";
 import { Copy } from "lucide-react";
 import { Button } from "./components/ui/button";
-import { NumericInput } from "./NumericInput";
+import { PaletteParameters } from "./PaletteParameters";
 import { checkerColors, cssColor, type Color } from "./color";
 import { ThemeTokenSlots } from "./ThemeTokenSlots";
 import { PaletteRows } from "./PaletteRows";
 import { useHarmonizedPalette } from "./useHarmonizedPalette";
 import { defaultPaletteTheme } from "./paletteHarmonizer";
-import { paletteLabels } from "./palette";
+
 import type {
   HarmonizedPalettes,
   ThemeMode,
   ThemePalette,
 } from "./paletteHarmonizer";
-import {
-  pickerModes,
-  palettePoints,
-  type Palette,
-  type PaletteEndpoint,
-} from "./workspaceSchema";
+import { type Palette, type PaletteEndpoint } from "./workspaceSchema";
 
 const tokenTracks = [
   ["background", "secondary", "primary", "accent"],
@@ -100,81 +95,31 @@ export function PaletteControls({
   return (
     <section
       className="panel palette-panel"
-      aria-label="Palette"
+      aria-label="Theme palette"
       onPointerDownCapture={onEdit}
       onFocusCapture={onEdit}
       onChangeCapture={onEdit}
     >
       <div className="panel-heading">
-        <h2>Palette</h2>
-        <Button variant="outline" onClick={onClose}>
+        <h2>Palette to theme</h2>
+        <Button
+          variant="outline"
+          aria-label="Exit theme palette"
+          onClick={onClose}
+        >
           Single color
         </Button>
       </div>
       <div className="palette-controls">
-        <div
-          className="palette-endpoints"
-          role="group"
-          aria-label="Edit palette color"
-        >
-          {palettePoints.map((endpoint) => {
-            const pointColor = endpoint === "start" ? start : palette[endpoint];
-            if (!pointColor) return null;
-            return (
-              <Button
-                key={endpoint}
-                variant="outline"
-                aria-pressed={palette.endpoint === endpoint}
-                onClick={() => onSelect(endpoint)}
-              >
-                <span
-                  className="palette-choice-color"
-                  style={{ background: cssColor(pointColor) }}
-                  aria-hidden="true"
-                />
-                {paletteLabels[endpoint]}
-              </Button>
-            );
-          })}
-          <Button variant="outline" onClick={onToggleMiddle}>
-            {palette.middle ? "Remove middle color" : "Add middle color"}
-          </Button>
-        </div>
+        <PaletteParameters
+          start={start}
+          palette={palette}
+          onChange={onChange}
+          onSelect={onSelect}
+          onToggleMiddle={onToggleMiddle}
+          experiment
+        />
         <div className="palette-config">
-          <label>
-            Subdivisions
-            <span className="number">
-              <NumericInput
-                aria-label="Palette subdivisions"
-                min={1}
-                max={64}
-                step={1}
-                value={palette.subdivisions}
-                onValueChange={(subdivisions) =>
-                  onChange({
-                    subdivisions: Math.round(subdivisions),
-                  })
-                }
-              />
-            </span>
-          </label>
-          <label>
-            Interpolation
-            <select
-              aria-label="Palette interpolation"
-              value={palette.mode}
-              onChange={(event) => {
-                const mode = pickerModes.find(
-                  (mode) => mode === event.target.value,
-                );
-                if (mode) onChange({ mode });
-              }}
-            >
-              {pickerModes.map((mode) => (
-                <option key={mode}>{mode}</option>
-              ))}
-            </select>
-          </label>
           <label>
             Harmonization
             <select
@@ -270,6 +215,7 @@ export function PaletteControls({
               <span className="palette-row-heading">Original</span>
               <PaletteRows
                 colors={colors}
+                label="Theme source colors"
                 brightnessFilter={brightnessFilter}
               />
               {(["light", "dark"] as const).map((mode) => {
@@ -371,7 +317,7 @@ export function PaletteControls({
           <span>{colors.length} colors</span>
           <Button variant="outline" onClick={onCopy}>
             <Copy size={15} />
-            Copy palette
+            Copy source palette
           </Button>
           {(["light", "dark"] as const).map((mode) => (
             <Button

@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 
 test("color updates preserve independent preview scroll positions and form state", async ({
@@ -5,6 +6,7 @@ test("color updates preserve independent preview scroll positions and form state
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await openThemeExperiment(page);
   const light = page.frameLocator('iframe[title="shadcn/ui light preview"]');
   const dark = page.frameLocator('iframe[title="shadcn/ui dark preview"]');
   await expect(light.locator("main")).toHaveCSS(

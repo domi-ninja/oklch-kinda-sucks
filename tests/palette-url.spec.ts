@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 import { restoreWorkspaceHash, workspaceHash } from "../src/workspace";
 import { defaultPresets } from "../src/presets";
@@ -53,6 +54,7 @@ test("copying the address restores a curved palette in a fresh browser", async (
   browser,
 }) => {
   await page.goto("/#color=.9,.03,100,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -77,6 +79,7 @@ test("copying the address restores a curved palette in a fresh browser", async (
   const context = await browser.newContext();
   const fresh = await context.newPage();
   await fresh.goto(url);
+  await openThemeExperiment(fresh);
   await expect(
     fresh.getByLabel("Palette subdivisions", { exact: true }),
   ).toHaveValue("12");
@@ -126,6 +129,7 @@ test("Back restores the full generator after choosing a theme color, including a
     },
   };
   await page.goto(`/${workspaceHash(state)}`);
+  await openThemeExperiment(page);
   const palette = page.getByRole("region", { name: "Palette", exact: true });
   await expect(palette).toBeVisible();
   const historyLength = await page.evaluate(() => history.length);
@@ -147,8 +151,10 @@ test("Back restores the full generator after choosing a theme color, including a
     .inputValue();
   expect(await page.evaluate(() => history.length)).toBe(historyLength + 1);
   await page.reload();
+  await openThemeExperiment(page);
   for (let pass = 0; pass < 2; pass++) {
     await page.goBack();
+    await openThemeExperiment(page);
     await expect(page).toHaveURL(paletteUrl);
     await expect(palette).toBeVisible();
     await expect
@@ -179,8 +185,10 @@ test("Back restores the full generator after choosing a theme color, including a
       )
       .not.toBe("");
     await page.reload();
+    await openThemeExperiment(page);
     await expect(palette).toBeVisible();
     await page.goForward();
+    await openThemeExperiment(page);
     await expect(page).toHaveURL(colorUrl);
     await expect(palette).toHaveCount(0);
     await expect(page.getByLabel("OKLCH value", { exact: true })).toHaveValue(
@@ -194,6 +202,7 @@ test("mode switches add history entries while palette edits update their existin
   page,
 }) => {
   await page.goto("/#color=0.9,0.03,100,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   const startUrl = page.url();
   const historyLength = await page.evaluate(() => history.length);
   await page
@@ -214,6 +223,7 @@ test("mode switches add history entries while palette edits update their existin
   const singleUrl = page.url();
   expect(await page.evaluate(() => history.length)).toBe(historyLength + 2);
   await page.goBack();
+  await openThemeExperiment(page);
   await expect(page).toHaveURL(paletteUrl);
   await expect(
     page.getByLabel("Palette subdivisions", { exact: true }),
@@ -223,16 +233,19 @@ test("mode switches add history entries while palette edits update their existin
   ).toHaveAttribute("aria-pressed", "true");
   await expect(editor).toHaveValue("oklch(0.3 0.12 280 / 70%)");
   await page.goBack();
+  await openThemeExperiment(page);
   await expect(page).toHaveURL(startUrl);
   await expect(
     page.getByRole("button", { name: "Create palette", exact: true }),
   ).toBeVisible();
   await page.goForward();
+  await openThemeExperiment(page);
   await expect(page).toHaveURL(paletteUrl);
   await expect(
     page.getByLabel("Palette subdivisions", { exact: true }),
   ).toHaveValue("20");
   await page.goForward();
+  await openThemeExperiment(page);
   await expect(page).toHaveURL(singleUrl);
   await expect(editor).toHaveValue("oklch(0.3 0.12 280 / 70%)");
   expect(await page.evaluate(() => history.length)).toBe(historyLength + 2);

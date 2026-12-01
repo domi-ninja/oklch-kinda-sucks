@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import {
   ArrowDownToLine,
   Plus,
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { Picker } from "./Picker";
+import { PaletteGenerator } from "./PaletteGenerator";
 import { PaletteControls } from "./PaletteControls";
 import {
   applyPaletteTheme,
@@ -153,6 +154,7 @@ export function App({ shared }: { shared?: PresetShare }) {
     null,
   );
   const compiled = useCompiler(source);
+  const [experimentOpen, setExperimentOpen] = useState(false);
   const [previewPalette, setPreviewPalette] =
     useState<HarmonizedPalettes | null>(null);
   const [palettePreviewActive, setPalettePreviewActive] = useState(
@@ -171,13 +173,14 @@ export function App({ shared }: { shared?: PresetShare }) {
     };
   }, []);
   const previewColors = useMemo(() => {
-    if (!palettePreviewActive || !palette || !previewPalette) return null;
+    if (!experimentOpen || !palettePreviewActive || !palette || !previewPalette)
+      return null;
     try {
       return palettePreviewColors(source, previewPalette);
     } catch {
       return null;
     }
-  }, [source, palette, previewPalette, palettePreviewActive]);
+  }, [source, palette, previewPalette, palettePreviewActive, experimentOpen]);
   const entries = useMemo(() => themeEntries(source), [source]);
   const pairedEntries = useMemo(() => {
     const groups = new Map<
@@ -379,6 +382,36 @@ export function App({ shared }: { shared?: PresetShare }) {
       setExporting(false);
     }
   };
+  const paletteControls: ComponentProps<typeof PaletteControls> | null =
+    palette && ramp
+      ? {
+          start,
+          palette,
+          colors: ramp.colors,
+          path: ramp.path,
+          onPreviewChange: setPreviewPalette,
+          onEdit: () => setPalettePreviewActive(true),
+          onChange: (patch) =>
+            updateState("palette", (current) =>
+              current ? { ...current, ...patch } : current,
+            ),
+          onSelect: selectEndpoint,
+          onToggleMiddle: togglePaletteMiddle,
+          onClose: () => {
+            set("color", color);
+            set("palette", undefined);
+            set("selected", null);
+          },
+          onCopy: () => copy(paletteCss(ramp.colors)),
+          onCopyHarmonized: (generated, mode) =>
+            copy(themePaletteCss(generated, mode)),
+          onApply: (generated) => {
+            set("source", applyPaletteTheme(source, generated));
+            set("selected", null);
+            setMessage("Palette applied to preset");
+          },
+        }
+      : null;
   return (
     <>
       <a href="#workspace" className="skip">
@@ -397,7 +430,8 @@ export function App({ shared }: { shared?: PresetShare }) {
               <Button onClick={() => location.reload()}>Reload</Button>
             </div>
           )}
-          <div className="picker-toolbar">
+          <header className="picker-toolbar">
+            <h1>Color pickers</h1>
             {message && <span role="status">{message}</span>}
             <div
               className="history-controls"
@@ -442,38 +476,8 @@ export function App({ shared }: { shared?: PresetShare }) {
                 Create palette
               </Button>
             )}
-          </div>
-          {palette && ramp && (
-            <PaletteControls
-              start={start}
-              palette={palette}
-              colors={ramp.colors}
-              path={ramp.path}
-              onPreviewChange={setPreviewPalette}
-              onEdit={() => setPalettePreviewActive(true)}
-              onChange={(patch) =>
-                updateState("palette", (current) =>
-                  current ? { ...current, ...patch } : current,
-                )
-              }
-              onSelect={selectEndpoint}
-              onToggleMiddle={togglePaletteMiddle}
-              onClose={() => {
-                set("color", color);
-                set("palette", undefined);
-                set("selected", null);
-              }}
-              onCopy={() => copy(paletteCss(ramp.colors))}
-              onCopyHarmonized={(generated, mode) =>
-                copy(themePaletteCss(generated, mode))
-              }
-              onApply={(generated) => {
-                set("source", applyPaletteTheme(source, generated));
-                set("selected", null);
-                setMessage("Palette applied to preset");
-              }}
-            />
-          )}
+          </header>
+          {paletteControls && <PaletteGenerator {...paletteControls} />}
           {pickers.map((panel, panelIndex) => (
             <section
               className="panel color-panel"
@@ -548,331 +552,371 @@ export function App({ shared }: { shared?: PresetShare }) {
             </section>
           ))}
         </aside>
-        <div
-          className="theme-column"
-          onPointerDownCapture={() => setPalettePreviewActive(false)}
-          onFocusCapture={() => setPalettePreviewActive(false)}
+        <details
+          className="panel theme-experiment"
+          onToggle={(event) => setExperimentOpen(event.currentTarget.open)}
         >
-          <section className="panel" aria-labelledby="presets-heading">
-            <div className="panel-heading">
-              <h2 id="presets-heading">Presets</h2>
-              <Button
-                variant="ghost"
-                aria-label="Create preset"
-                onClick={createPreset}
+          <summary>
+            We experimented with generating themes from palettes, but I wasn't
+            happy with the results.
+          </summary>
+          {experimentOpen && (
+            <div className="theme-experiment-content">
+              {paletteControls && <PaletteControls {...paletteControls} />}
+              <div
+                className="theme-column"
+                onPointerDownCapture={() => setPalettePreviewActive(false)}
+                onFocusCapture={() => setPalettePreviewActive(false)}
               >
-                <Plus size={16} />
-              </Button>
-            </div>
-            <select
-              aria-label="Preset"
-              value={active}
-              onChange={(e) => choose(e.target.value)}
-            >
-              <option value="" disabled>
-                Select preset
-              </option>
-              {saved.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-            <div className="preset-actions">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  if (!active || isDefaultPreset(active)) {
-                    createPreset();
-                    return;
-                  }
-                  if (
-                    persist(
-                      saved.map((p) =>
-                        p.id === active ? { ...p, source } : p,
-                      ),
-                    )
-                  )
-                    setMessage("Preset saved");
-                }}
-              >
-                <Save size={15} />
-                {!active || isDefaultPreset(active)
-                  ? "Save as new"
-                  : `Save${dirty ? " *" : ""}`}
-              </Button>
-              <Button
-                variant="outline"
-                aria-label="Rename preset"
-                disabled={!active || isDefaultPreset(active)}
-                onClick={() => {
-                  if (isDefaultPreset(active)) return;
-                  const name = prompt(
-                    "Preset name",
-                    saved.find((p) => p.id === active)?.name,
-                  );
-                  if (name?.trim())
-                    persist(
-                      saved.map((p) =>
-                        p.id === active ? { ...p, name: name.trim() } : p,
-                      ),
-                    );
-                }}
-              >
-                <Pencil size={15} />
-              </Button>
-              <Button
-                variant="outline"
-                aria-label="Delete preset"
-                disabled={!active || isDefaultPreset(active)}
-                onClick={() => {
-                  if (isDefaultPreset(active)) return;
-                  if (!confirm("Delete this preset?")) return;
-                  const next = saved.filter((p) => p.id !== active);
-                  if (persist(next)) {
-                    set("active", next[0]?.id ?? "");
-                    set("source", next[0]?.source ?? defaults[0].source);
-                    set("selected", null);
-                  }
-                }}
-              >
-                <Trash2 size={15} />
-              </Button>
-              {dirty && activePreset && (
-                <Button
-                  variant="outline"
-                  className="basis-full"
-                  onClick={discardPresetChanges}
-                >
-                  Discard changes
-                </Button>
-              )}
-              <Button
-                variant="outline"
-                className="basis-full"
-                disabled={sharing || !activePreset}
-                onClick={share}
-              >
-                {sharing ? (
-                  <LoaderCircle
-                    size={15}
-                    className="motion-safe:animate-spin"
-                  />
-                ) : (
-                  <Link size={15} />
-                )}
-                Share preset
-              </Button>
-              {currentShare?.status === "ready" && (
-                <>
-                  <input
-                    className="share-link basis-full"
-                    aria-label="Preset share link"
-                    readOnly
-                    value={currentShare.url}
-                    onFocus={(event) => event.currentTarget.select()}
-                  />
-                  <span className="basis-full" role="status">
-                    {currentShare.copied
-                      ? "Preset link copied"
-                      : "Preset link ready"}
-                  </span>
-                </>
-              )}
-              {currentShare?.status === "error" && (
-                <span className="error basis-full" role="alert">
-                  {currentShare.message}
-                </span>
-              )}
-            </div>
-          </section>
-          <section className="panel theme-panel">
-            <div className="panel-heading">
-              <h2>shadcn/ui theme</h2>
-              <span className="muted">{entries.length} colors</span>
-            </div>
-            <div className="token-list">
-              {pairedEntries.map((group) => (
-                <div className="token-pair" key={group.name}>
-                  {group.colors.map(({ entry, index: i }) => (
-                    <button
-                      key={i}
-                      title={entry.name}
-                      data-theme-token={entry.name}
-                      className={`token ${selected === i ? "selected" : ""}`}
+                <section className="panel" aria-labelledby="presets-heading">
+                  <div className="panel-heading">
+                    <h2 id="presets-heading">Presets</h2>
+                    <Button
+                      variant="ghost"
+                      aria-label="Create preset"
+                      onClick={createPreset}
+                    >
+                      <Plus size={16} />
+                    </Button>
+                  </div>
+                  <select
+                    aria-label="Preset"
+                    value={active}
+                    onChange={(e) => choose(e.target.value)}
+                  >
+                    <option value="" disabled>
+                      Select preset
+                    </option>
+                    {saved.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="preset-actions">
+                    <Button
+                      variant="outline"
                       onClick={() => {
-                        const next = parseColor(entry.value);
-                        if (!next) {
-                          setMessage(
-                            "This expression cannot be edited with sliders. Edit it in the stylesheet.",
-                          );
+                        if (!active || isDefaultPreset(active)) {
+                          createPreset();
                           return;
                         }
-                        set("palette", undefined);
-                        set("selected", i);
-                        setColor(next, false);
+                        if (
+                          persist(
+                            saved.map((p) =>
+                              p.id === active ? { ...p, source } : p,
+                            ),
+                          )
+                        )
+                          setMessage("Preset saved");
                       }}
                     >
-                      <span className="token-swatch checker">
-                        <span style={{ background: entry.value }} />
-                      </span>
-                      <span className="token-name">
-                        {entry.name.replace(/^color-/, "")}
-                      </span>
-                      <span className="token-value">
-                        {entry.value.replace("oklch(", "").replace(")", "")}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-        <section className="panel preview-panel">
-          <div className="panel-heading preview-heading">
-            <div className="tabs" role="tablist" aria-label="shadcn/ui views">
-              {(["preview", "source", "compiled"] as const).map((value) => (
-                <button
-                  key={value}
-                  role="tab"
-                  aria-selected={tab === value}
-                  onClick={() => {
-                    setPalettePreviewActive(false);
-                    set("tab", value);
-                  }}
-                >
-                  {value === "preview"
-                    ? "Components"
-                    : value === "source"
-                      ? "Theme CSS"
-                      : "Generated CSS"}
-                </button>
-              ))}
-            </div>
-            <span className={compiled.error ? "error" : "muted"}>
-              {compiled.pending
-                ? "Compiling…"
-                : compiled.error
-                  ? "Compile error"
-                  : "Ready"}
-            </span>
-          </div>
-          {compiled.error && (
-            <pre role="alert" className="compile-error">
-              {compiled.error}
-            </pre>
-          )}
-          {tab === "preview" && (
-            <>
-              <div className="preview-toolbar">
-                <select
-                  aria-label="Preview width"
-                  value={width}
-                  onChange={(e) =>
-                    set("width", e.target.value as Workspace["width"])
-                  }
-                >
-                  <option value="100%">Responsive</option>
-                  <option value="375px">375px</option>
-                  <option value="768px">768px</option>
-                </select>
-              </div>
-              <div className="iframe-wrap">
-                {[
-                  { label: "Light", dark: false },
-                  { label: "Dark", dark: true },
-                ].map((mode) => (
-                  <section className="preview-variant" key={mode.label}>
-                    <div className="preview-variant-heading">
-                      <h2>{mode.label}</h2>
-                      <Button
-                        variant="ghost"
-                        aria-label={`Open shadcn/ui ${mode.label.toLowerCase()} preview`}
-                        disabled={
-                          !compiled.css || compiled.pending || !!compiled.error
-                        }
-                        onClick={() => {
-                          const url = URL.createObjectURL(
-                            new Blob(
-                              [demoDocument(compiled.css, false, mode.dark)],
-                              { type: "text/html" },
+                      <Save size={15} />
+                      {!active || isDefaultPreset(active)
+                        ? "Save as new"
+                        : `Save${dirty ? " *" : ""}`}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      aria-label="Rename preset"
+                      disabled={!active || isDefaultPreset(active)}
+                      onClick={() => {
+                        if (isDefaultPreset(active)) return;
+                        const name = prompt(
+                          "Preset name",
+                          saved.find((p) => p.id === active)?.name,
+                        );
+                        if (name?.trim())
+                          persist(
+                            saved.map((p) =>
+                              p.id === active ? { ...p, name: name.trim() } : p,
                             ),
                           );
-                          window.open(url, "_blank", "noopener");
-                          setTimeout(() => URL.revokeObjectURL(url), 60000);
-                        }}
+                      }}
+                    >
+                      <Pencil size={15} />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      aria-label="Delete preset"
+                      disabled={!active || isDefaultPreset(active)}
+                      onClick={() => {
+                        if (isDefaultPreset(active)) return;
+                        if (!confirm("Delete this preset?")) return;
+                        const next = saved.filter((p) => p.id !== active);
+                        if (persist(next)) {
+                          set("active", next[0]?.id ?? "");
+                          set("source", next[0]?.source ?? defaults[0].source);
+                          set("selected", null);
+                        }
+                      }}
+                    >
+                      <Trash2 size={15} />
+                    </Button>
+                    {dirty && activePreset && (
+                      <Button
+                        variant="outline"
+                        className="basis-full"
+                        onClick={discardPresetChanges}
                       >
-                        <ExternalLink size={16} />
+                        Discard changes
                       </Button>
-                    </div>
-                    <PreviewFrame
-                      css={compiled.css}
-                      colors={previewColors?.[mode.dark ? "dark" : "light"]}
-                      dark={mode.dark}
-                      width={width}
-                    />
-                  </section>
-                ))}
+                    )}
+                    <Button
+                      variant="outline"
+                      className="basis-full"
+                      disabled={sharing || !activePreset}
+                      onClick={share}
+                    >
+                      {sharing ? (
+                        <LoaderCircle
+                          size={15}
+                          className="motion-safe:animate-spin"
+                        />
+                      ) : (
+                        <Link size={15} />
+                      )}
+                      Share preset
+                    </Button>
+                    {currentShare?.status === "ready" && (
+                      <>
+                        <input
+                          className="share-link basis-full"
+                          aria-label="Preset share link"
+                          readOnly
+                          value={currentShare.url}
+                          onFocus={(event) => event.currentTarget.select()}
+                        />
+                        <span className="basis-full" role="status">
+                          {currentShare.copied
+                            ? "Preset link copied"
+                            : "Preset link ready"}
+                        </span>
+                      </>
+                    )}
+                    {currentShare?.status === "error" && (
+                      <span className="error basis-full" role="alert">
+                        {currentShare.message}
+                      </span>
+                    )}
+                  </div>
+                </section>
+                <section className="panel theme-panel">
+                  <div className="panel-heading">
+                    <h2>shadcn/ui theme</h2>
+                    <span className="muted">{entries.length} colors</span>
+                  </div>
+                  <div className="token-list">
+                    {pairedEntries.map((group) => (
+                      <div className="token-pair" key={group.name}>
+                        {group.colors.map(({ entry, index: i }) => (
+                          <button
+                            key={i}
+                            title={entry.name}
+                            data-theme-token={entry.name}
+                            className={`token ${selected === i ? "selected" : ""}`}
+                            onClick={() => {
+                              const next = parseColor(entry.value);
+                              if (!next) {
+                                setMessage(
+                                  "This expression cannot be edited with sliders. Edit it in the stylesheet.",
+                                );
+                                return;
+                              }
+                              set("palette", undefined);
+                              set("selected", i);
+                              setColor(next, false);
+                            }}
+                          >
+                            <span className="token-swatch checker">
+                              <span style={{ background: entry.value }} />
+                            </span>
+                            <span className="token-name">
+                              {entry.name.replace(/^color-/, "")}
+                            </span>
+                            <span className="token-value">
+                              {entry.value
+                                .replace("oklch(", "")
+                                .replace(")", "")}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </section>
               </div>
-            </>
+              <section className="panel preview-panel">
+                <div className="panel-heading preview-heading">
+                  <div
+                    className="tabs"
+                    role="tablist"
+                    aria-label="shadcn/ui views"
+                  >
+                    {(["preview", "source", "compiled"] as const).map(
+                      (value) => (
+                        <button
+                          key={value}
+                          role="tab"
+                          aria-selected={tab === value}
+                          onClick={() => {
+                            setPalettePreviewActive(false);
+                            set("tab", value);
+                          }}
+                        >
+                          {value === "preview"
+                            ? "Components"
+                            : value === "source"
+                              ? "Theme CSS"
+                              : "Generated CSS"}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                  <span className={compiled.error ? "error" : "muted"}>
+                    {compiled.pending
+                      ? "Compiling…"
+                      : compiled.error
+                        ? "Compile error"
+                        : "Ready"}
+                  </span>
+                </div>
+                {compiled.error && (
+                  <pre role="alert" className="compile-error">
+                    {compiled.error}
+                  </pre>
+                )}
+                {tab === "preview" && (
+                  <>
+                    <div className="preview-toolbar">
+                      <select
+                        aria-label="Preview width"
+                        value={width}
+                        onChange={(e) =>
+                          set("width", e.target.value as Workspace["width"])
+                        }
+                      >
+                        <option value="100%">Responsive</option>
+                        <option value="375px">375px</option>
+                        <option value="768px">768px</option>
+                      </select>
+                    </div>
+                    <div className="iframe-wrap">
+                      {[
+                        { label: "Light", dark: false },
+                        { label: "Dark", dark: true },
+                      ].map((mode) => (
+                        <section className="preview-variant" key={mode.label}>
+                          <div className="preview-variant-heading">
+                            <h2>{mode.label}</h2>
+                            <Button
+                              variant="ghost"
+                              aria-label={`Open shadcn/ui ${mode.label.toLowerCase()} preview`}
+                              disabled={
+                                !compiled.css ||
+                                compiled.pending ||
+                                !!compiled.error
+                              }
+                              onClick={() => {
+                                const url = URL.createObjectURL(
+                                  new Blob(
+                                    [
+                                      demoDocument(
+                                        compiled.css,
+                                        false,
+                                        mode.dark,
+                                      ),
+                                    ],
+                                    { type: "text/html" },
+                                  ),
+                                );
+                                window.open(url, "_blank", "noopener");
+                                setTimeout(
+                                  () => URL.revokeObjectURL(url),
+                                  60000,
+                                );
+                              }}
+                            >
+                              <ExternalLink size={16} />
+                            </Button>
+                          </div>
+                          <PreviewFrame
+                            css={compiled.css}
+                            colors={
+                              previewColors?.[mode.dark ? "dark" : "light"]
+                            }
+                            dark={mode.dark}
+                            width={width}
+                          />
+                        </section>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {tab === "source" && (
+                  <textarea
+                    className="code-editor"
+                    aria-label="shadcn/ui theme stylesheet"
+                    spellCheck={false}
+                    value={source}
+                    onFocus={() => setPalettePreviewActive(false)}
+                    onChange={(e) => {
+                      set("source", e.target.value);
+                      set("selected", null);
+                    }}
+                  />
+                )}
+                {tab === "compiled" && (
+                  <pre className="compiled-code" tabIndex={0}>
+                    {compiled.css}
+                  </pre>
+                )}
+                <div
+                  className="export-bar"
+                  onPointerDownCapture={() => setPalettePreviewActive(false)}
+                  onFocusCapture={() => setPalettePreviewActive(false)}
+                >
+                  <span className="muted">
+                    {Math.round(compiled.css.length / 1024)} KB CSS
+                  </span>
+                  <Button
+                    variant="outline"
+                    disabled={
+                      !compiled.css || compiled.pending || !!compiled.error
+                    }
+                    onClick={() =>
+                      download("shadcn-theme.css", compiled.css, "text/css")
+                    }
+                  >
+                    <ArrowDownToLine size={15} />
+                    CSS
+                  </Button>
+                  <Button
+                    disabled={
+                      !compiled.css ||
+                      compiled.pending ||
+                      !!compiled.error ||
+                      exporting
+                    }
+                    onClick={exportApp}
+                  >
+                    {exporting ? (
+                      <LoaderCircle
+                        size={15}
+                        className="motion-safe:animate-spin"
+                      />
+                    ) : (
+                      <ArrowDownToLine size={15} />
+                    )}
+                    Export app
+                  </Button>
+                </div>
+              </section>
+            </div>
           )}
-          {tab === "source" && (
-            <textarea
-              className="code-editor"
-              aria-label="shadcn/ui theme stylesheet"
-              spellCheck={false}
-              value={source}
-              onFocus={() => setPalettePreviewActive(false)}
-              onChange={(e) => {
-                set("source", e.target.value);
-                set("selected", null);
-              }}
-            />
-          )}
-          {tab === "compiled" && (
-            <pre className="compiled-code" tabIndex={0}>
-              {compiled.css}
-            </pre>
-          )}
-          <div
-            className="export-bar"
-            onPointerDownCapture={() => setPalettePreviewActive(false)}
-            onFocusCapture={() => setPalettePreviewActive(false)}
-          >
-            <span className="muted">
-              {Math.round(compiled.css.length / 1024)} KB CSS
-            </span>
-            <Button
-              variant="outline"
-              disabled={!compiled.css || compiled.pending || !!compiled.error}
-              onClick={() =>
-                download("shadcn-theme.css", compiled.css, "text/css")
-              }
-            >
-              <ArrowDownToLine size={15} />
-              CSS
-            </Button>
-            <Button
-              disabled={
-                !compiled.css ||
-                compiled.pending ||
-                !!compiled.error ||
-                exporting
-              }
-              onClick={exportApp}
-            >
-              {exporting ? (
-                <LoaderCircle size={15} className="motion-safe:animate-spin" />
-              ) : (
-                <ArrowDownToLine size={15} />
-              )}
-              Export app
-            </Button>
-          </div>
-        </section>
+        </details>
       </main>
-      <PreviewConnections />
+      {experimentOpen && <PreviewConnections />}
     </>
   );
 }

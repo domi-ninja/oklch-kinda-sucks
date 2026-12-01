@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 
 test("palette picking always previews both themes without writing the preset", async ({
@@ -5,6 +6,7 @@ test("palette picking always previews both themes without writing the preset", a
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/#color=0.8,0.15,90,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   const frames = ["light", "dark"].map((mode) =>
     page.frameLocator(`iframe[data-preview-mode="${mode}"]`),
   );
@@ -67,6 +69,7 @@ test("preset changes suspend palette preview until a picker is edited", async ({
   page,
 }) => {
   await page.goto("/#color=0.8,0.15,90,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -96,6 +99,7 @@ test("Improve contrast keeps card metadata readable for a white/cyan/blue palett
   await page.goto(
     "/#color=1,0,0,1&pickers=OKHCL&palette=1&start=1,0,0,1&end=0.3,0.2,300,1&middle=0.9,0.2,180,1&point=start&steps=4&interpolation=OKHCL&mode=contrast&chroma=1",
   );
+  await openThemeExperiment(page);
   await expect(
     page.getByRole("button", { name: "Apply palette to preset", exact: true }),
   ).toBeEnabled();

@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 import { unzipSync } from "fflate";
 import { execFile } from "node:child_process";
@@ -47,6 +48,7 @@ test("exported React project installs, builds, and runs every sample in both the
   });
   try {
     await page.goto("/");
+    await openThemeExperiment(page);
     await page.getByRole("tab", { name: "Theme CSS", exact: true }).click();
     const editor = page.getByLabel("shadcn/ui theme stylesheet", {
       exact: true,

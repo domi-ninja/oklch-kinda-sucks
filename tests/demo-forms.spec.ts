@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 import { checkDemoForms } from "./demo-form-checks";
 
@@ -6,6 +7,7 @@ test("light and dark previews validate forms and manage modal focus", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
+  await openThemeExperiment(page);
   for (const mode of ["light", "dark"]) {
     const frame = page.frameLocator(`iframe[data-preview-mode="${mode}"]`);
     await expect(frame.locator("main")).toHaveCSS("background-color", /oklch/);
@@ -34,6 +36,7 @@ test("preview dialogs fit mobile and retain drafts over theme updates", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await openThemeExperiment(page);
   const frame = page.frameLocator('iframe[data-preview-mode="light"]');
   await expect(frame.locator("main")).toHaveCSS("background-color", /oklch/);
   await frame

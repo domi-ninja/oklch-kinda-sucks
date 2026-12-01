@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect } from "@playwright/test";
 import { converter, formatCss, toGamut } from "culori";
 import { calcContrast } from "apcach";
@@ -150,6 +151,7 @@ test("token drag previews a free target before committing and rejects occupied s
 }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto("/#color=0.8,0.15,90,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -223,6 +225,7 @@ test("token drag previews a free target before committing and rejects occupied s
   await source.press("ArrowRight");
   await expect.poll(position).toBe(0.375);
   await page.reload();
+  await openThemeExperiment(page);
   await expect(apply).toBeEnabled();
   expect(await position()).toBe(0.375);
   await page
@@ -238,6 +241,7 @@ test("Card can be dragged to an exact palette color and chroma has a compact qua
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/#color=0.8,0.15,90,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -299,6 +303,7 @@ test("Card can be dragged to an exact palette color and chroma has a compact qua
     .selectOption("contrast");
   await expect(apply).toBeEnabled();
   await page.reload();
+  await openThemeExperiment(page);
   await expect(page.getByLabel("Harmonization", { exact: true })).toHaveValue(
     "contrast",
   );
@@ -400,6 +405,7 @@ test("both theme previews copy independently and apply to the current preset in 
   page,
 }) => {
   await page.goto("/#color=0.95,0.02,170,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -478,6 +484,7 @@ test("both theme previews copy independently and apply to the current preset in 
   await page.getByRole("button", { name: "Redo", exact: true }).click();
   await expect.poll(async () => (await workspace()).source).toBe(after.source);
   await page.reload();
+  await openThemeExperiment(page);
   expect((await workspace()).source).toBe(after.source);
   await expect(button).toBeEnabled();
   await page.getByLabel("Palette subdivisions", { exact: true }).fill("64");

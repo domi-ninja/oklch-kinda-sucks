@@ -13,7 +13,7 @@ The development command starts Vite on port 5173 and the share API on port 5174.
 
 ## Code layout
 
-- `src/App.tsx` owns the editor UI, preset actions, and downloads.
+- `src/App.tsx` owns the editor UI, preset actions, and downloads. The theme experiment is collapsed by default and mounts its controls and previews only while open. `PaletteGenerator.tsx` shows the original palette outside the experiment; `PaletteControls.tsx` holds the experimental harmonization and token bindings. Both use `PaletteParameters.tsx` and the same workspace state.
 - `src/workspaceHistory.ts` stores up to 100 undo steps in memory. `src/useWorkspaceHistory.ts` groups pointer, keyboard, and field edits and binds shortcuts, including messages from sandboxed previews. Workspace setters batch related changes into one step.
 - `src/workspace.ts` handles browser persistence, color URLs, and preset imports. `src/workspaceSchema.ts` validates workspace and share data.
 - `src/sharing.ts` calls the share API. Read [Sharing and storage](sharing.md) before changing payloads or URL behavior.

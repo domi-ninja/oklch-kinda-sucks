@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect, type Page } from "@playwright/test";
 import {
   createPaletteRamp,
@@ -38,6 +39,7 @@ test("selecting a theme color exits palette mode and undo restores its control p
   page,
 }) => {
   await page.goto("/#color=0.8,0.1,90,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -132,6 +134,7 @@ test("palette controls change visible interpolation, subdivisions, and copied CS
   page,
 }) => {
   await page.goto("/#color=0.6,0.1,180,1&pickers=RGB");
+  await openThemeExperiment(page);
   await page.getByLabel("RGB value", { exact: true }).fill("#ff0000");
   await page.getByRole("button", { name: "Apply color", exact: true }).click();
   await page
@@ -214,6 +217,7 @@ test("both endpoint handles edit the correct color on all three planes", async (
   page,
 }) => {
   await page.goto("/#color=0.6,0.1,180,0.4&pickers=OKHCL,HSL");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -292,6 +296,7 @@ test("palette paths cross the hue seam without a false line through other hues",
   page,
 }) => {
   await page.goto("/#color=0.65,0.15,350,1&pickers=OKHCL");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -334,6 +339,7 @@ test("palette stays local when sharing a preset and fits on phones", async ({
       writes.push(request.url());
   });
   await page.goto("/#color=0.65,0.1,180,0.7&pickers=OKHCL,HSL,RGB");
+  await openThemeExperiment(page);
   await page
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
@@ -351,6 +357,7 @@ test("palette stays local when sharing a preset and fits on phones", async ({
   await page.getByLabel("Palette subdivisions", { exact: true }).fill("6");
   const saved = await workspace(page);
   await page.reload();
+  await openThemeExperiment(page);
   await expect(
     page.getByRole("button", { name: "End", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -378,6 +385,7 @@ test("palette stays local when sharing a preset and fits on phones", async ({
   const context = await browser.newContext();
   const shared = await context.newPage();
   await shared.goto(colorLink);
+  await openThemeExperiment(shared);
   await expect(
     shared.getByLabel("Palette subdivisions", { exact: true }),
   ).toHaveValue("6");
@@ -388,6 +396,7 @@ test("palette stays local when sharing a preset and fits on phones", async ({
     .selectOption("RGB");
   const receiver = await workspace(shared);
   await shared.goto(url);
+  await openThemeExperiment(shared);
   await expect(
     shared.getByLabel("Palette interpolation", { exact: true }),
   ).toHaveValue("RGB");

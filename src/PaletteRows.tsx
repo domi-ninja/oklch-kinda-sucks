@@ -14,7 +14,9 @@ export function PaletteRows({
   variant,
   brightnessFilter,
   pending = false,
+  label,
 }: {
+  label?: string;
   colors: Color[];
   variant?: ThemeMode;
   brightnessFilter: string;
@@ -49,7 +51,9 @@ export function PaletteRows({
   return (
     <ol
       className="palette-strip"
-      aria-label={variant ? `Harmonized ${variant} colors` : "Palette colors"}
+      aria-label={
+        label ?? (variant ? `Harmonized ${variant} colors` : "Palette colors")
+      }
       aria-busy={pending}
     >
       {colors.map((color, index) => (

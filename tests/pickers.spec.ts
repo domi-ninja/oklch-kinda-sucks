@@ -1,3 +1,4 @@
+import { openThemeExperiment } from "./theme-experiment";
 import { test, expect, type Page } from "@playwright/test";
 import { colorFromHash, workspaceStorageKey } from "../src/workspace";
 import { workspaceSchema } from "../src/workspaceSchema";
@@ -68,6 +69,7 @@ test("color editors stay stacked, match the mode, and update the shared color", 
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   for (const mode of pickerModes) {
     await page.getByLabel("Picker mode", { exact: true }).selectOption(mode);
     const name = cssFunctions[mode].toUpperCase();
@@ -125,6 +127,7 @@ test("plane rendering catches up to the latest hue after rapid changes", async (
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   const hue = page.getByRole("spinbutton", {
     name: "Hue percentage",
     exact: true,
@@ -160,6 +163,7 @@ test("all modes share one color, fill their planes, and close independently", as
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   await expect(page.getByLabel("Picker mode", { exact: true })).toBeVisible();
   const original = (await readWorkspace(page)).color;
   for (const mode of pickerModes) {
@@ -238,6 +242,7 @@ test("all modes share one color, fill their planes, and close independently", as
   while (await panels.count())
     await panels.first().getByRole("button", { name: "Close picker" }).click();
   await page.reload();
+  await openThemeExperiment(page);
   await expect(panels).toHaveCount(0);
   await page.getByRole("button", { name: "Add picker" }).click();
   await expect(panels).toHaveCount(1);
@@ -254,6 +259,7 @@ test("Share preset shares only the current theme and keeps the receiver's layout
   browser,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   const posted: unknown[] = [];
   page.on("request", (request) => {
     if (request.method() === "POST" && request.url().includes("/api/shares"))
@@ -294,6 +300,7 @@ test("Share preset shares only the current theme and keeps the receiver's layout
   try {
     const shared = await context.newPage();
     await shared.goto("/#color=0.8,0.1,90,1&pickers=RGB");
+    await openThemeExperiment(shared);
     await shared
       .getByLabel("Preview width", { exact: true })
       .selectOption("768px");
@@ -303,6 +310,7 @@ test("Share preset shares only the current theme and keeps the receiver's layout
       .click();
     const receiver = await readWorkspace(shared);
     await shared.goto(url);
+    await openThemeExperiment(shared);
     await expect(
       shared.getByLabel("Preset", { exact: true }).locator("option:checked"),
     ).toHaveText("Mint studio");
@@ -320,6 +328,7 @@ test("Share preset shares only the current theme and keeps the receiver's layout
       imported.saved.find((preset) => preset.id === imported.active)?.source,
     ).toBe(sender.source);
     await shared.reload();
+    await openThemeExperiment(shared);
     expect(await readWorkspace(shared)).toEqual(imported);
   } finally {
     await context.close();
@@ -339,6 +348,7 @@ test("color and open picker modes go in the URL; the workspace stays local", asy
     if (request.url().includes("/api/shares")) writes.push(request.method());
   });
   await page.goto("/");
+  await openThemeExperiment(page);
   await expect(page.getByLabel("Picker mode", { exact: true })).toBeVisible();
   const first = page.url();
   await page.getByRole("button", { name: "Add picker", exact: true }).click();
@@ -357,20 +367,24 @@ test("color and open picker modes go in the URL; the workspace stays local", asy
   const second = page.url();
   expect(new URL(second).hash).toBe("#color=0.6,0.2,30,0.5&pickers=OKHCL,HSL");
   await page.reload();
+  await openThemeExperiment(page);
   await expect(page.locator(".color-panel")).toHaveCount(2);
   await expect(
     page.getByLabel("Picker mode", { exact: true }).last(),
   ).toHaveValue("HSL");
   await page.goto(first);
+  await openThemeExperiment(page);
   await expect(page.locator(".color-panel")).toHaveCount(1);
   expect(colorFromHash(new URL(page.url()).hash)).toEqual(
     colorFromHash(new URL(first).hash),
   );
   await page.goto(second);
+  await openThemeExperiment(page);
   await expect(page.getByLabel("OKLCH value", { exact: true })).toHaveValue(
     "oklch(0.6 0.2 30 / 50%)",
   );
   await page.goto("/#s=not-valid-workspace-data");
+  await openThemeExperiment(page);
   await expect(page.locator(".color-panel")).toHaveCount(2);
   await expect(page.getByLabel("OKLCH value", { exact: true })).toHaveValue(
     "oklch(0.6 0.2 30 / 50%)",
@@ -379,6 +393,7 @@ test("color and open picker modes go in the URL; the workspace stays local", asy
   const context = await browser.newContext();
   const other = await context.newPage();
   await other.goto(second);
+  await openThemeExperiment(other);
   await expect(other.locator(".color-panel")).toHaveCount(2);
   await expect(other.getByLabel("OKLCH value", { exact: true })).toHaveValue(
     "oklch(0.6 0.2 30 / 50%)",
@@ -390,6 +405,7 @@ test("OKHCL percentages control native color coordinates and survive URL restora
   page,
 }) => {
   await page.goto("/");
+  await openThemeExperiment(page);
   for (const name of ["Hue", "Chroma", "Lightness", "Alpha"]) {
     await expect(
       page.getByRole("slider", { name, exact: true }),
@@ -430,6 +446,7 @@ test("OKHCL percentages control native color coordinates and survive URL restora
   ).toHaveValue("50.1");
   expect((await readWorkspace(page)).color.h).toBeCloseTo(180.36);
   await page.reload();
+  await openThemeExperiment(page);
   await expect(
     page.getByRole("spinbutton", { name: "Hue percentage", exact: true }),
   ).toHaveValue("50.1");
