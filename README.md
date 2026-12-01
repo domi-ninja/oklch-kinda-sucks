@@ -1,6 +1,6 @@
 # OKLCH kinda sucks
 
-Compare colors across synchronized RGB, HSL, HCL, and OKHCL pickers. Build palettes with a straight gradient or a middle control color, and inspect their brightness progression.
+Compare colors across synchronized RGB, HSL, LCH, and OKLCH pickers. Build palettes with a straight gradient or a middle control color, and inspect their brightness progression.
 
 ## Try it
 

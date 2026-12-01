@@ -82,7 +82,7 @@ test("worker-to-screen planes preserve P3 pixels independently of the display me
   const color = parseDisplayP3("color(display-p3 1 0 0)")!;
   await page.goto(`/#color=${color.l},${color.c},${color.h},1&pickers=OKHCL`);
   const plane = page.getByRole("group", {
-    name: "OKHCL Chroma × Lightness plane",
+    name: "OKLCH Chroma × Lightness plane",
     exact: true,
   });
   const canvas = plane.locator("canvas");

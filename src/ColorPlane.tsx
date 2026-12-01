@@ -1,6 +1,11 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { cssColor, type Color } from "./color";
-import { channels, fromCoordinates, type Coordinates } from "./pickerModes";
+import {
+  channels,
+  fromCoordinates,
+  pickerModeLabel,
+  type Coordinates,
+} from "./pickerModes";
 import { paletteLabels, palettePaths, type PlanePalette } from "./palette";
 import type { PlaneMapping } from "./planes";
 import {
@@ -44,7 +49,7 @@ export function ColorPlane({
   const controlsId = useId();
   const config = channels[mode];
   const fixedValue = values[mapping.fixed];
-  const name = `${mode} ${config[mapping.x].name} × ${config[mapping.y].name}`;
+  const name = `${pickerModeLabel(mode)} ${config[mapping.x].name} × ${config[mapping.y].name}`;
   useEffect(
     function paintBrowserPlane() {
       if (canvas.current) render({ mode, mapping, fixedValue }, canvas.current);

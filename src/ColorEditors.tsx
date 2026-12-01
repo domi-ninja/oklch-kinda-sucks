@@ -3,9 +3,9 @@ import { Check } from "lucide-react";
 import type { Color } from "./color";
 import type { PickerMode } from "./workspace";
 import {
-  cssFunctions,
   parsePickerExpression,
   pickerExpression,
+  pickerModeLabel,
 } from "./pickerModes";
 import { colorGamut, parseDisplayP3 } from "./colorGamut";
 
@@ -103,7 +103,7 @@ export function ColorEditors(props: {
         <ColorField
           key={String(percent)}
           expression={pickerExpression(color, mode, percent)}
-          name={cssFunctions[mode].toUpperCase()}
+          name={pickerModeLabel(mode)}
           label={percent ? "Editor %" : mode === "RGB" ? "Hex · sRGB" : "CSS"}
           percent={percent}
           parse={(text) => parsePickerExpression(text, mode)}

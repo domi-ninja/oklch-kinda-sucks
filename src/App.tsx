@@ -24,6 +24,7 @@ import {
 import type { HarmonizedPalettes } from "./paletteHarmonizer";
 import { createPaletteRamp, paletteCss } from "./palette";
 import { ColorEditors } from "./ColorEditors";
+import { pickerModeLabel } from "./pickerModes";
 import { ColorSwatches } from "./ColorSwatches";
 import { useAppUpdate } from "./useAppUpdate";
 import { PreviewFrame } from "./PreviewFrame";
@@ -491,7 +492,7 @@ export function App({ shared }: { shared?: PresetShare }) {
                 if (palette) setPalettePreviewActive(true);
               }}
               key={panel.id}
-              aria-label={`Color picker ${panel.mode} ${panelIndex + 1}`}
+              aria-label={`Color picker ${pickerModeLabel(panel.mode)} ${panelIndex + 1}`}
             >
               <div className="picker-panel-heading">
                 <select
@@ -511,7 +512,9 @@ export function App({ shared }: { shared?: PresetShare }) {
                   }}
                 >
                   {pickerModes.map((mode) => (
-                    <option key={mode}>{mode}</option>
+                    <option key={mode} value={mode}>
+                      {pickerModeLabel(mode)}
+                    </option>
                   ))}
                 </select>
                 <Button

@@ -2,6 +2,7 @@ import { Button } from "./components/ui/button";
 import { NumericInput } from "./NumericInput";
 import { cssColor, type Color } from "./color";
 import { paletteLabels } from "./palette";
+import { pickerModeLabel } from "./pickerModes";
 import {
   pickerModes,
   palettePoints,
@@ -114,7 +115,9 @@ export function PaletteParameters({
             }}
           >
             {pickerModes.map((mode) => (
-              <option key={mode}>{mode}</option>
+              <option key={mode} value={mode}>
+                {pickerModeLabel(mode)}
+              </option>
             ))}
           </select>
         </label>

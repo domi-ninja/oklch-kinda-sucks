@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { channels, coordinateCss, type Coordinates } from "../src/pickerModes";
+import {
+  channels,
+  coordinateCss,
+  pickerModeLabel,
+  type Coordinates,
+} from "../src/pickerModes";
 import { pickerPlanes } from "../src/planes";
 import { pickerModes } from "../src/workspaceSchema";
 
@@ -11,7 +16,7 @@ test("all three channel pairings render the browser's color at their held coordi
     await expect(page.locator(".plane")).toHaveCount(3);
     const config = channels[mode];
     for (const mapping of pickerPlanes(mode)) {
-      const name = `${mode} ${config[mapping.x].name} × ${config[mapping.y].name} plane`;
+      const name = `${pickerModeLabel(mode)} ${config[mapping.x].name} × ${config[mapping.y].name} plane`;
       const plane = page.getByRole("group", { name, exact: true });
       await expect(plane).toBeVisible();
       const point: Coordinates = [0, 0, 0];
@@ -78,7 +83,7 @@ test("each plane changes its two channels, preserves the third and alpha, and up
     for (const mapping of pickerPlanes(mode)) {
       const before = await readValues();
       const plane = page.getByRole("group", {
-        name: `${mode} ${config[mapping.x].name} × ${config[mapping.y].name} plane`,
+        name: `${pickerModeLabel(mode)} ${config[mapping.x].name} × ${config[mapping.y].name} plane`,
         exact: true,
       });
       const box = (await plane.boundingBox())!;
@@ -108,7 +113,7 @@ test("each plane changes its two channels, preserves the third and alpha, and up
       for (const other of pickerPlanes(mode)) {
         const marker = page
           .getByRole("group", {
-            name: `${mode} ${config[other.x].name} × ${config[other.y].name} plane`,
+            name: `${pickerModeLabel(mode)} ${config[other.x].name} × ${config[other.y].name} plane`,
             exact: true,
           })
           .locator(".crosshair");
@@ -139,7 +144,7 @@ test("each plane changes its two channels, preserves the third and alpha, and up
   }
   await page.goto("/#color=0.6,0.1,180,0.5&pickers=OKHCL");
   const hueLightness = page.getByRole("group", {
-    name: "OKHCL Hue × Lightness plane",
+    name: "OKLCH Hue × Lightness plane",
     exact: true,
   });
   await hueLightness.focus();

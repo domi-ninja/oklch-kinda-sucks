@@ -117,7 +117,7 @@ test("the experiment follows OKHCL on desktop and follows the picker section on 
     page.getByRole("heading", { name: "Color pickers", exact: true }),
   ).toBeVisible();
   const last = (await page
-    .getByRole("region", { name: "Color picker OKHCL 4", exact: true })
+    .getByRole("region", { name: "Color picker OKLCH 4", exact: true })
     .boundingBox())!;
   const experiment = page.locator(".theme-experiment");
   expect((await experiment.boundingBox())!.x).toBeGreaterThanOrEqual(

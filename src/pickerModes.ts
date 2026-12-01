@@ -24,6 +24,10 @@ export const cssFunctions = {
   OKHCL: "oklch",
 } satisfies Record<PickerMode, string>;
 
+export function pickerModeLabel(mode: PickerMode) {
+  return cssFunctions[mode].toUpperCase();
+}
+
 export function pickerExpression(
   color: Color,
   mode: PickerMode,

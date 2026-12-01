@@ -166,10 +166,10 @@ test("palette controls change visible interpolation, subdivisions, and copied CS
   expect(hsl[0]).toBeGreaterThanOrEqual(254);
   expect(hsl[1]).toBeLessThanOrEqual(1);
   expect(hsl[2]).toBeGreaterThanOrEqual(254);
-  for (const mode of ["HCL", "OKHCL"]) {
+  for (const label of ["LCH", "OKLCH"]) {
     await page
       .getByLabel("Palette interpolation", { exact: true })
-      .selectOption(mode);
+      .selectOption({ label });
     expect(await rgba(page, 1)).not.toEqual(hsl);
   }
   const current = await workspace(page);
@@ -227,7 +227,7 @@ test("both endpoint handles edit the correct color on all three planes", async (
     .fill("0.123");
   const beforeSelection = await workspace(page);
   await page
-    .getByRole("group", { name: "OKHCL Chroma × Lightness plane", exact: true })
+    .getByRole("group", { name: "OKLCH Chroma × Lightness plane", exact: true })
     .getByRole("button", { name: /^End color in / })
     .click();
   expect((await workspace(page)).palette?.end).toEqual(
@@ -237,7 +237,7 @@ test("both endpoint handles edit the correct color on all three planes", async (
   for (const mapping of pickerPlanes("OKHCL")) {
     const config = channels.OKHCL;
     const plane = page.getByRole("group", {
-      name: `OKHCL ${config[mapping.x].name} × ${config[mapping.y].name} plane`,
+      name: `OKLCH ${config[mapping.x].name} × ${config[mapping.y].name} plane`,
       exact: true,
     });
     const end = plane.getByRole("button", { name: /^End color in / });
@@ -280,7 +280,7 @@ test("both endpoint handles edit the correct color on all three planes", async (
     );
   }
   const startHandle = page
-    .getByRole("group", { name: "OKHCL Chroma × Lightness plane", exact: true })
+    .getByRole("group", { name: "OKLCH Chroma × Lightness plane", exact: true })
     .getByRole("button", { name: /^Start color in / });
   const endBefore = (await workspace(page)).palette!.end;
   await startHandle.focus();
@@ -307,7 +307,7 @@ test("palette paths cross the hue seam without a false line through other hues",
   await page.getByRole("button", { name: "Apply color", exact: true }).click();
   await page.getByLabel("Palette subdivisions", { exact: true }).fill("1");
   const plane = page.getByRole("group", {
-    name: "OKHCL Hue × Lightness plane",
+    name: "OKLCH Hue × Lightness plane",
     exact: true,
   });
   await expect(plane.locator("polyline")).toHaveCount(4);

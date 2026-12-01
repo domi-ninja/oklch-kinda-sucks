@@ -5,7 +5,11 @@ import {
   createPaletteRamp,
   interpolateCoordinates,
 } from "../src/palette";
-import { channels, type Coordinates } from "../src/pickerModes";
+import {
+  channels,
+  pickerModeLabel,
+  type Coordinates,
+} from "../src/pickerModes";
 import { pickerPlanes } from "../src/planes";
 import { workspaceSchema } from "../src/workspaceSchema";
 
@@ -167,7 +171,7 @@ test("middle handles support dragging and keyboard editing in every picker and f
   ).entries()) {
     const mapping = pickerPlanes(mode)[0];
     const config = channels[mode];
-    const name = `${mode} ${config[mapping.x].name} × ${config[mapping.y].name}`;
+    const name = `${pickerModeLabel(mode)} ${config[mapping.x].name} × ${config[mapping.y].name}`;
     const plane = page
       .locator(".color-panel")
       .nth(index)

@@ -6,13 +6,13 @@ The theme experiment is collapsed by default. Open its bar to access presets, th
 
 ## Pickers and color fields
 
-Add picker opens another synchronized RGB, HSL, HCL, or OKHCL picker. Each has three planes covering every pair of color channels while holding the third at its current value. HCL uses CIELCH D50; OKHCL uses OKLCH. RGB and HSL describe the browser's sRGB result.
+Add picker opens another synchronized RGB, HSL, LCH, or OKLCH picker. Each has three planes covering every pair of color channels while holding the third at its current value. LCH uses CIELCH D50. RGB and HSL describe the browser's sRGB result.
 
-RGB's color editor accepts hex. The other editors accept their color space's CSS syntax. Editor % sits below the CSS field. Sliders show native values and percentages together. Native and percentage inputs accept typing before clamping a completed value.
+RGB's color editor accepts hex. The other editors accept their color space's CSS syntax. In `lch(...)` and `oklch(...)`, enter lightness, chroma, then hue. Editor % sits below the CSS field. Sliders show native values and percentages together. Native and percentage inputs accept typing before clamping a completed value.
 
 Every picker also accepts `color(display-p3 ...)` in its Display P3 field. The gamut status describes the selected source color, not the monitor's coverage. Unclipped sRGB channels use a 0–255 scale and can be negative or exceed 255 for colors outside sRGB. Switching picker modes preserves the source color; editing RGB or HSL uses sRGB.
 
-RGB 100% means 255. HCL chroma 100% means 150, and OKHCL chroma 100% means 0.4. Both color fields use valid CSS. The percent-style field keeps hue in degrees, for example `oklch(70% 37.5% 150deg / 50%)`. Hue also accepts `turn`, `rad`, and `grad`. The separate hue percentage slider still maps 100% to a full turn.
+RGB 100% means 255. Chroma at 100% means 150 in LCH and 0.4 in OKLCH. The percent-style field keeps hue in degrees, as in `oklch(70% 37.5% 150deg / 50%)`. Hue also accepts `turn`, `rad`, and `grad`. The hue percentage slider maps 100% to a full turn.
 
 Display color uses the native CSS color. sRGB preview shows an 8-bit sRGB canvas readback. Hover or focus either swatch for details. Wide-gamut displays may show a difference. Rendering and gamut mapping depend on the browser. Transparent pixels are quantized and can lose RGB precision during canvas readback.
 
@@ -34,7 +34,7 @@ Opening a shared preset returns to a normal color URL after import. Use Share pr
 
 ## Palettes
 
-Create palette adds a second color. Select Start or End, or drag an S or E circle on a picker. Subdivisions count intervals: four subdivisions produce five colors. Choose RGB, HSL, HCL, or OKHCL for interpolation. Hue takes the shorter route around the circle.
+Create palette adds a second color. Select Start or End, or drag an S or E circle on a picker. Four subdivisions produce five colors. Choose RGB, HSL, LCH, or OKLCH for interpolation. Hue takes the shorter route around the circle.
 
 Add middle color enables a quadratic Bézier curve. Select Middle or drag its M handle to pull the curve using the selected interpolation space. The middle control is not a generated swatch or a point the curve must pass through. Remove middle color returns to linear interpolation without changing the endpoints.
 

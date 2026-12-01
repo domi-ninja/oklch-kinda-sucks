@@ -89,7 +89,7 @@ test("a color drag undoes color and theme together with every shortcut", async (
   const before = await readWorkspace(page);
   const oldUrl = page.url();
   const plane = page.getByRole("group", {
-    name: "OKHCL Chroma × Lightness plane",
+    name: "OKLCH Chroma × Lightness plane",
     exact: true,
   });
   await plane.scrollIntoViewIfNeeded();

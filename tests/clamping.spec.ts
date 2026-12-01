@@ -135,7 +135,7 @@ test("extreme palette edits keep native and percentage limits fixed and allow re
     .getByRole("button", { name: "Create palette", exact: true })
     .click();
   const hcl = page.getByRole("region", {
-    name: "Color picker HCL 2",
+    name: "Color picker LCH 2",
     exact: true,
   });
   for (const endpoint of ["Start", "End"]) {
@@ -174,7 +174,7 @@ test("extreme palette edits keep native and percentage limits fixed and allow re
     expect(limits).toBe(true);
   }
   const percentage = page
-    .getByRole("region", { name: "Color picker OKHCL 3", exact: true })
+    .getByRole("region", { name: "Color picker OKLCH 3", exact: true })
     .getByRole("spinbutton", { name: "Lightness percentage", exact: true });
   await percentage.fill("0.784");
   await percentage.press("ControlOrMeta+A");

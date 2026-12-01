@@ -70,8 +70,15 @@ test("color editors stay stacked, match the mode, and update the shared color", 
 }) => {
   await page.goto("/");
   await openThemeExperiment(page);
+  const pickerMode = page.getByLabel("Picker mode", { exact: true });
+  await expect(pickerMode.getByRole("option")).toHaveText([
+    "RGB",
+    "HSL",
+    "LCH",
+    "OKLCH",
+  ]);
   for (const mode of pickerModes) {
-    await page.getByLabel("Picker mode", { exact: true }).selectOption(mode);
+    await pickerMode.selectOption(mode);
     const name = cssFunctions[mode].toUpperCase();
     const css = page.getByLabel(`${name} value`, { exact: true });
     const percent = page.getByLabel(`${name} percentage value`, {
